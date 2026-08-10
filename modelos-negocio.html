@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tres modelos de negocio — resumen</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#14263A; --bg-grid:rgba(255,255,255,0.04);
+  --panel:#1C3350; --panel-2:#213C5D;
+  --border:#2E4A68; --border-soft:#243A54;
+  --ink:#EAF0F5; --ink-dim:#8FA6BC; --ink-faint:#5E7690;
+  --amber:#E8A33D; --amber-soft:rgba(232,163,61,0.16);
+  --teal:#5FB3A3; --teal-soft:rgba(95,179,163,0.16);
+  --font-display:'Oswald',sans-serif;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono','SFMono-Regular',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:linear-gradient(var(--bg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,var(--bg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--bg);color:var(--ink);font-family:var(--font-body);min-height:100vh;padding:2rem 1.25rem 3rem;}
+.page{max-width:1180px;margin:0 auto;}
+
+nav{display:flex;gap:8px;margin-bottom:1.5rem;}
+nav a{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.04em;color:var(--ink-dim);text-decoration:none;padding:7px 12px;border:1px solid var(--border);border-radius:5px;background:var(--panel);}
+nav a.active{color:var(--amber);border-color:var(--amber);background:var(--amber-soft);}
+
+header{margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em;color:var(--amber);text-transform:uppercase;margin-bottom:8px;}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(22px,3.6vw,32px);letter-spacing:0.01em;text-transform:uppercase;}
+.subtitle{color:var(--ink-dim);font-size:13px;margin-top:6px;max-width:60ch;line-height:1.5;}
+.co-tag{font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);text-align:right;line-height:1.6;}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media (max-width:880px){.grid3{grid-template-columns:1fr;}}
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:1.15rem 1.25rem;display:flex;flex-direction:column;gap:10px;}
+.card .num{font-family:var(--font-mono);font-size:11px;color:var(--amber);letter-spacing:0.08em;}
+.card h2{font-family:var(--font-display);font-size:16.5px;text-transform:uppercase;letter-spacing:0.01em;color:var(--ink);line-height:1.25;}
+.card .badge{display:inline-block;font-family:var(--font-mono);font-size:9.5px;text-transform:uppercase;letter-spacing:0.04em;color:var(--teal);background:var(--teal-soft);padding:3px 8px;border-radius:4px;width:fit-content;}
+.card .prop{font-size:12.5px;color:var(--ink-dim);line-height:1.55;border-top:1px dashed var(--border-soft);padding-top:9px;}
+.card .metric{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);border-top:1px dashed var(--border-soft);padding-top:9px;}
+.card .metric b{color:var(--amber);font-size:15px;}
+.card .adv{font-size:12px;color:var(--ink);border-top:1px dashed var(--border-soft);padding-top:9px;display:flex;gap:6px;}
+.card .adv:before{content:'✓';color:var(--teal);flex-shrink:0;}
+
+.synergy{margin-top:1.25rem;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;}
+.synergy .lbl{font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px;}
+.synergy-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+@media (max-width:880px){.synergy-list{grid-template-columns:1fr;}}
+.synergy-list div{font-size:12px;color:var(--ink-dim);line-height:1.45;padding-left:14px;border-left:2px solid var(--amber);}
+
+.footer-note{margin-top:1.5rem;font-size:11px;color:var(--ink-faint);text-align:center;}
+
+@media print{
+  body{background:#fff;color:#14263A;padding:0.4in;}
+  nav,.footer-note{display:none;}
+  .card,.synergy{break-inside:avoid;border-color:#ccc;}
+  .eyebrow,.badge{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav>
+    <a href="index.html">Calculadora de costos</a>
+    <a href="registro-canton.html">Registro Feria de Cantón</a>
+    <a href="modelos-negocio.html" class="active">Modelos de negocio</a>
+  </nav>
+
+  <header>
+    <div>
+      <div class="eyebrow">Manifiesto N.º CN&ndash;VE&ndash;2026 · Resumen ejecutivo</div>
+      <h1>Tres modelos de negocio</h1>
+      <p class="subtitle">Transformación de fábrica de literas y camas hacia tubos + importación + logística 3PL.</p>
+    </div>
+    <div class="co-tag">70+ años en el mercado<br>10.000 m² de infraestructura propia</div>
+  </header>
+
+  <div class="grid3">
+
+    <div class="card">
+      <span class="num">01 / MANUFACTURA</span>
+      <h2>Fabricación y venta de tubos</h2>
+      <span class="badge">Activo ya amortizado</span>
+      <p class="prop">Único activo productivo que queda encendido. Diferenciación por calidad, plazo y personalización frente a importados.</p>
+      <div class="metric"><span>Inversión nueva</span><b>Baja</b></div>
+      <div class="adv">Sin CAPEX inicial — infraestructura y know-how ya existentes</div>
+    </div>
+
+    <div class="card">
+      <span class="num">02 / TRADING</span>
+      <h2>Importación desde China</h2>
+      <span class="badge">Red de 70 años</span>
+      <p class="prop">Aprovecha la red de distribución existente para importar camas, literas y muebles metálicos con marca y garantía local.</p>
+      <div class="metric"><span>Costo puesto en planta</span><b>~1,7x FOB</b></div>
+      <div class="adv">Ingresos desde el primer contenedor — no arranca de cero</div>
+    </div>
+
+    <div class="card">
+      <span class="num">03 / SERVICIOS</span>
+      <h2>3PL — Almacenaje y logística</h2>
+      <span class="badge">10.000 m² propios</span>
+      <p class="prop">Almacenaje, gestión de inventario y transporte tercerizado para terceros. El cliente externaliza su logística completa.</p>
+      <div class="metric"><span>Modelo de ingreso</span><b>Recurrente</b></div>
+      <div class="adv">Costo fijo bajo — sin alquiler, a diferencia de la competencia</div>
+    </div>
+
+  </div>
+
+  <div class="synergy">
+    <div class="lbl">Sinergias entre los tres modelos</div>
+    <div class="synergy-list">
+      <div>Los tubos y la mercadería importada se almacenan en el depósito propio (Modelo 3), sin costo externo.</div>
+      <div>La red comercial de 70 años (Modelo 2) genera los primeros clientes de almacenaje del 3PL (Modelo 3).</div>
+      <div>Los tres modelos comparten estructura administrativa, legal y financiera — overhead compartido.</div>
+    </div>
+  </div>
+
+  <p class="footer-note">Documento de trabajo interno · imprimible en una página (Ctrl/Cmd + P)</p>
+
+</div>
+</body>
+</html>

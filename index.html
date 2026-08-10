@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de costos de importación</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#14263A;
+  --bg-grid:rgba(255,255,255,0.04);
+  --panel:#1C3350;
+  --panel-2:#213C5D;
+  --border:#2E4A68;
+  --border-soft:#243A54;
+  --ink:#EAF0F5;
+  --ink-dim:#8FA6BC;
+  --ink-faint:#5E7690;
+  --amber:#E8A33D;
+  --amber-soft:rgba(232,163,61,0.16);
+  --teal:#5FB3A3;
+  --teal-soft:rgba(95,179,163,0.16);
+  --red:#D9694A;
+  --red-soft:rgba(217,105,74,0.16);
+  --gray-soft:rgba(255,255,255,0.07);
+  --font-display:'Oswald',sans-serif;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono','SFMono-Regular',monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+  background:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px) 0 0/32px 32px,
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px) 0 0/32px 32px,
+    var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  min-height:100vh;
+  padding:2.5rem 1.5rem 4rem;
+}
+
+.page{max-width:1040px;margin:0 auto;}
+
+header{margin-bottom:1.75rem;border-bottom:1px solid var(--border);padding-bottom:1.5rem;}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em;color:var(--amber);text-transform:uppercase;margin-bottom:10px;}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,4vw,36px);letter-spacing:0.01em;text-transform:uppercase;line-height:1.15;}
+.subtitle{color:var(--ink-dim);font-size:14px;margin-top:8px;max-width:60ch;line-height:1.55;}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:1.4rem 0 2rem;font-size:11.5px;color:var(--ink-dim);font-family:var(--font-mono);}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+.dot.v{background:var(--teal);} .dot.e{background:var(--amber);} .dot.r{background:var(--red);} .dot.d{background:var(--ink-faint);}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.75rem;align-items:start;}
+@media (max-width:820px){.grid{grid-template-columns:1fr;}}
+
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:1.6rem;}
+.panel-label{font-family:var(--font-mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:1.1rem;display:flex;justify-content:space-between;}
+
+.field{margin-bottom:1.05rem;}
+.field:last-child{margin-bottom:0;}
+.field label{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--ink);margin-bottom:5px;}
+.field label .hint{font-size:10.5px;color:var(--ink-faint);font-weight:400;text-align:right;}
+.badge{display:inline-block;font-size:8.5px;letter-spacing:0.03em;text-transform:uppercase;padding:2px 6px;border-radius:3px;font-family:var(--font-mono);margin-left:7px;vertical-align:middle;white-space:nowrap;}
+.badge.v{background:var(--teal-soft);color:var(--teal);}
+.badge.e{background:var(--amber-soft);color:var(--amber);}
+.badge.r{background:var(--red-soft);color:var(--red);}
+.badge.d{background:var(--gray-soft);color:var(--ink-faint);}
+
+.field .inputwrap{position:relative;}
+.field .prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-family:var(--font-mono);font-size:14px;pointer-events:none;}
+.field .suffix{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-family:var(--font-mono);font-size:12px;pointer-events:none;}
+input[type=number]{width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:4px;color:var(--ink);font-family:var(--font-mono);font-size:15px;padding:10px 34px;-moz-appearance:textfield;}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+input[type=number]:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:var(--amber);}
+select{width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:4px;color:var(--ink);font-family:var(--font-mono);font-size:13.5px;padding:10px 14px;}
+select:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:var(--amber);}
+.field.pct .prefix{display:none;}
+.field.pct input{padding-left:14px;}
+.field.flat .suffix{display:none;}
+.field.unitprice input{padding-left:26px;padding-right:44px;}
+
+.togglewrap{display:flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--border);border-radius:4px;padding:10px 12px;}
+.togglewrap input[type=checkbox]{width:16px;height:16px;accent-color:var(--amber);}
+.checklabel{font-size:12.5px;color:var(--ink-dim);}
+
+.divider-label{font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.1em;color:var(--ink-faint);text-transform:uppercase;margin:1.3rem 0 0.85rem;padding-top:1.05rem;border-top:1px dashed var(--border-soft);}
+
+.manifest{position:relative;}
+.line{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--border-soft);font-size:12.5px;}
+.line:last-of-type{border-bottom:none;}
+.line .name{color:var(--ink-dim);}
+.line .amt{font-family:var(--font-mono);color:var(--ink);}
+.bartrack{height:5px;background:var(--panel-2);border-radius:3px;overflow:hidden;margin-top:5px;}
+.barfill{height:100%;background:var(--amber);border-radius:3px;transition:width .25s ease;}
+.line-item{padding:8px 0;border-bottom:1px solid var(--border-soft);}
+.line-item:last-child{border-bottom:none;}
+.line-item .line{padding:0 0 5px;border-bottom:none;}
+.line-item.compact .line{padding:0;}
+
+.total-row{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline;}
+.total-row .name{font-family:var(--font-display);font-size:14px;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink);}
+.total-row .amt{font-family:var(--font-mono);font-size:20px;color:var(--amber);font-weight:600;}
+
+.stamp{position:absolute;top:-14px;right:-10px;width:118px;height:118px;border:2px solid var(--amber);border-radius:50%;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--amber-soft);transform:rotate(-9deg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--amber);font-family:var(--font-mono);background:var(--panel);}
+.stamp .s1{font-size:8px;letter-spacing:0.08em;text-transform:uppercase;}
+.stamp .s2{font-size:15px;font-weight:600;margin:2px 0;}
+.stamp .s3{font-size:8px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-faint);}
+@media (max-width:480px){.stamp{width:92px;height:92px;top:-10px;right:-6px;}.stamp .s1{font-size:7px;}.stamp .s2{font-size:12px;}.stamp .s3{font-size:7px;}}
+
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:1.4rem;}
+@media (max-width:560px){.results{grid-template-columns:1fr;}}
+.result-card{background:var(--panel-2);border:1px solid var(--border);border-radius:5px;padding:12px 14px;}
+.result-card .rl{font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-faint);font-family:var(--font-mono);}
+.result-card .rv{font-family:var(--font-mono);font-size:18px;margin-top:4px;color:var(--ink);}
+.result-card.accent .rv{color:var(--teal);}
+
+.footer-note{margin-top:2rem;font-size:12px;color:var(--ink-faint);line-height:1.65;border-top:1px solid var(--border-soft);padding-top:1rem;}
+.footer-note b{color:var(--ink-dim);}
+
+@media (prefers-reduced-motion: reduce){.barfill{transition:none;}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav style="display:flex;gap:8px;margin-bottom:1.5rem;">
+    <a href="index.html" style="font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.04em;color:var(--amber);text-decoration:none;padding:7px 12px;border:1px solid var(--amber);border-radius:5px;background:var(--amber-soft);">Calculadora de costos</a>
+    <a href="registro-canton.html" style="font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.04em;color:var(--ink-dim);text-decoration:none;padding:7px 12px;border:1px solid var(--border);border-radius:5px;background:var(--panel);">Registro Feria de Cantón</a>
+    <a href="modelos-negocio.html" style="font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.04em;color:var(--ink-dim);text-decoration:none;padding:7px 12px;border:1px solid var(--border);border-radius:5px;background:var(--panel);">Modelos de negocio</a>
+  </nav>
+
+  <header>
+    <div class="eyebrow">Manifiesto N.º CN&ndash;VE&ndash;2026 · Herramienta de simulación</div>
+    <h1>Simulador de costos de importación</h1>
+    <p class="subtitle">Cargá el precio de fábrica por unidad y la cantidad del pedido. Cada campo indica qué tan confiable es ese dato.</p>
+    <div class="legend">
+      <span><span class="dot v"></span>Verificado con fuentes actuales</span>
+      <span><span class="dot e"></span>Estimación de mercado</span>
+      <span><span class="dot r"></span>Confirmar antes de comprar</span>
+      <span><span class="dot d"></span>Lo definís vos</span>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <div class="panel">
+      <div class="panel-label"><span>Datos del pedido</span><span>01</span></div>
+
+      <div class="field unitprice">
+        <label><span>Precio de fábrica (FOB)<span class="badge d">tu dato</span></span><span class="hint">por unidad, ej. la litera</span></label>
+        <div class="inputwrap">
+          <span class="prefix">$</span>
+          <input type="number" id="fobUnit" value="60" min="0" step="1">
+          <span class="suffix">/ ud</span>
+        </div>
+      </div>
+
+      <div class="field flat">
+        <label><span>Unidades del pedido<span class="badge d">tu dato</span></span><span class="hint">cantidad a importar</span></label>
+        <div class="inputwrap"><input type="number" id="units" value="200" min="1" step="1"></div>
+      </div>
+
+      <div class="divider-label">Logística</div>
+
+      <div class="field flat">
+        <label><span>Tipo de contenedor<span class="badge e">estimado</span></span><span class="hint">fija un flete de referencia</span></label>
+        <div class="inputwrap">
+          <select id="containerType">
+            <option value="20" data-flete="2500">20' Standard — ~33 m³</option>
+            <option value="40" data-flete="4200" selected>40' Standard — ~67 m³</option>
+            <option value="40hc" data-flete="4600">40' High Cube — ~76 m³</option>
+            <option value="custom" data-flete="">Personalizado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field flat">
+        <label><span>Flete marítimo<span class="badge e">estimado</span></span><span class="hint">rango real $3.050–$6.000 (40')</span></label>
+        <div class="inputwrap"><span class="prefix">$</span><input type="number" id="flete" value="4200" min="0" step="50"></div>
+      </div>
+
+      <div class="field pct">
+        <label><span>Seguro de carga<span class="badge e">estimado</span></span><span class="hint">% sobre FOB + flete</span></label>
+        <div class="inputwrap"><input type="number" id="seguro" value="0.5" min="0" step="0.1"><span class="suffix">%</span></div>
+      </div>
+
+      <div class="divider-label">Aduana</div>
+
+      <div class="field pct">
+        <label><span>Arancel (IGI)<span class="badge r">confirmar</span></span><span class="hint">% sobre CIF — cambia por decreto</span></label>
+        <div class="inputwrap"><input type="number" id="arancel" value="20" min="0" step="0.5"><span class="suffix">%</span></div>
+      </div>
+
+      <div class="field pct">
+        <label><span>Tasa SENIAT<span class="badge v">verificado</span></span><span class="hint">~1% sobre CIF</span></label>
+        <div class="inputwrap"><input type="number" id="tasaSeniat" value="1" min="0" step="0.1"><span class="suffix">%</span></div>
+      </div>
+
+      <div class="field pct">
+        <label><span>IVA<span class="badge v">verificado</span></span><span class="hint">16% sobre CIF + arancel + tasa</span></label>
+        <div class="inputwrap"><input type="number" id="iva" value="16" min="0" step="0.5"><span class="suffix">%</span></div>
+      </div>
+
+      <div class="divider-label">Agente y transporte local</div>
+
+      <div class="field flat">
+        <label><span>Agente aduanal<span class="badge v">verificado</span></span><span class="hint">rango real $100–$300</span></label>
+        <div class="inputwrap"><span class="prefix">$</span><input type="number" id="agente" value="200" min="0" step="10"></div>
+      </div>
+
+      <div class="field flat">
+        <label><span>Transporte interno<span class="badge e">estimado</span></span><span class="hint">puerto → tu planta</span></label>
+        <div class="inputwrap"><span class="prefix">$</span><input type="number" id="transporte" value="600" min="0" step="50"></div>
+      </div>
+
+      <div class="divider-label">Pago internacional</div>
+
+      <div class="field pct">
+        <label><span>Comisión bancaria<span class="badge e">estimado</span></span><span class="hint">% sobre el FOB transferido</span></label>
+        <div class="inputwrap"><input type="number" id="comision" value="1.5" min="0" step="0.1"><span class="suffix">%</span></div>
+      </div>
+
+      <div class="field flat">
+        <label><span>IGTF (pago en divisas)<span class="badge r">confirmar</span></span><span class="hint">3% si aplica — consultá a tu contador</span></label>
+        <div class="togglewrap">
+          <input type="checkbox" id="igtfEnabled">
+          <span class="checklabel">Incluir 3% de IGTF en el total</span>
+        </div>
+      </div>
+
+      <div class="divider-label">Precio de venta</div>
+
+      <div class="field pct">
+        <label><span>Margen deseado<span class="badge d">tu dato</span></span><span class="hint">% sobre el costo</span></label>
+        <div class="inputwrap"><input type="number" id="margen" value="35" min="0" step="1"><span class="suffix">%</span></div>
+      </div>
+    </div>
+
+    <div class="panel manifest">
+      <div class="stamp">
+        <div class="s1">Costo x unidad</div>
+        <div class="s2" id="stampTotal">$0</div>
+        <div class="s3" id="stampMult">0.0x fábrica</div>
+      </div>
+      <div class="panel-label"><span>Desglose del pedido (<span id="unitsNote">200</span> uds)</span><span>02</span></div>
+
+      <div class="line-item">
+        <div class="line"><span class="name">Valor FOB</span><span class="amt" id="outFob">$0</span></div>
+        <div class="bartrack"><div class="barfill" id="barFob" style="width:0%"></div></div>
+      </div>
+      <div class="line-item">
+        <div class="line"><span class="name">Flete + seguro</span><span class="amt" id="outFlete">$0</span></div>
+        <div class="bartrack"><div class="barfill" id="barFlete" style="width:0%"></div></div>
+      </div>
+      <div class="line-item compact"><div class="line"><span class="name">CIF (base aduanera)</span><span class="amt" id="outCif">$0</span></div></div>
+      <div class="line-item">
+        <div class="line"><span class="name">Arancel</span><span class="amt" id="outArancel">$0</span></div>
+        <div class="bartrack"><div class="barfill" id="barArancel" style="width:0%"></div></div>
+      </div>
+      <div class="line-item compact"><div class="line"><span class="name">Tasa SENIAT</span><span class="amt" id="outSeniat">$0</span></div></div>
+      <div class="line-item">
+        <div class="line"><span class="name">IVA</span><span class="amt" id="outIva">$0</span></div>
+        <div class="bartrack"><div class="barfill" id="barIva" style="width:0%"></div></div>
+      </div>
+      <div class="line-item compact"><div class="line"><span class="name">Agente aduanal</span><span class="amt" id="outAgente">$0</span></div></div>
+      <div class="line-item compact"><div class="line"><span class="name">Transporte interno</span><span class="amt" id="outTransporte">$0</span></div></div>
+      <div class="line-item compact"><div class="line"><span class="name">Comisión bancaria</span><span class="amt" id="outComision">$0</span></div></div>
+      <div class="line-item compact"><div class="line"><span class="name">IGTF</span><span class="amt" id="outIgtf">$0</span></div></div>
+
+      <div class="total-row"><span class="name">Total puesto en planta</span><span class="amt" id="outTotal">$0</span></div>
+
+      <div class="results">
+        <div class="result-card"><div class="rl">Precio fábrica</div><div class="rv" id="outFobUnit">$0</div></div>
+        <div class="result-card"><div class="rl">Costo puesto en planta</div><div class="rv" id="outCostoUnit">$0</div></div>
+        <div class="result-card accent"><div class="rl">Precio venta sugerido</div><div class="rv" id="outPrecioVenta">$0</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="footer-note"><b>Lo único que no pude verificar de forma oficial es el arancel exacto (IGI)</b> — el régimen arancelario venezolano cambia por decreto varias veces al año y no está publicado en una fuente que pueda consultar de forma confiable en cada revisión. El resto de los porcentajes (IVA 16%, tasa SENIAT ~1%, rango de agente aduanal) están respaldados por guías de importación y fuentes fiscales actuales de 2026. Antes de comprar, confirmá el código NANDINA y el arancel real con un agente aduanal — es la única cifra de esta calculadora que puede cambiar tu margen de forma significativa.</p>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+
+function calc(){
+  const fobUnit = parseFloat($('fobUnit').value) || 0;
+  const units = Math.max(parseFloat($('units').value) || 1, 1);
+  const flete = parseFloat($('flete').value) || 0;
+  const seguroPct = parseFloat($('seguro').value) || 0;
+  const arancelPct = parseFloat($('arancel').value) || 0;
+  const seniatPct = parseFloat($('tasaSeniat').value) || 0;
+  const ivaPct = parseFloat($('iva').value) || 0;
+  const agente = parseFloat($('agente').value) || 0;
+  const transporte = parseFloat($('transporte').value) || 0;
+  const comisionPct = parseFloat($('comision').value) || 0;
+  const igtfOn = $('igtfEnabled').checked;
+  const margenPct = parseFloat($('margen').value) || 0;
+
+  const fob = fobUnit * units;
+  const seguro = (fob + flete) * (seguroPct/100);
+  const fleteSeguro = flete + seguro;
+  const cif = fob + fleteSeguro;
+  const arancel = cif * (arancelPct/100);
+  const tasaSeniat = cif * (seniatPct/100);
+  const baseIva = cif + arancel + tasaSeniat;
+  const iva = baseIva * (ivaPct/100);
+  const comision = fob * (comisionPct/100);
+  const igtf = igtfOn ? fob * 0.03 : 0;
+
+  const total = cif + arancel + tasaSeniat + iva + agente + transporte + comision + igtf;
+  const costoUnit = total / units;
+  const precioVenta = costoUnit * (1 + margenPct/100);
+  const mult = fobUnit > 0 ? costoUnit / fobUnit : 0;
+
+  $('unitsNote').textContent = units;
+  $('outFob').textContent = fmt(fob);
+  $('outFlete').textContent = fmt(fleteSeguro);
+  $('outCif').textContent = fmt(cif);
+  $('outArancel').textContent = fmt(arancel);
+  $('outSeniat').textContent = fmt(tasaSeniat);
+  $('outIva').textContent = fmt(iva);
+  $('outAgente').textContent = fmt(agente);
+  $('outTransporte').textContent = fmt(transporte);
+  $('outComision').textContent = fmt(comision);
+  $('outIgtf').textContent = fmt(igtf);
+  $('outTotal').textContent = fmt(total);
+  $('outFobUnit').textContent = fmt(fobUnit);
+  $('outCostoUnit').textContent = fmt(costoUnit);
+  $('outPrecioVenta').textContent = fmt(precioVenta);
+  $('stampTotal').textContent = fmt(costoUnit);
+  $('stampMult').textContent = mult.toFixed(2) + 'x fábrica';
+
+  const safeTotal = total || 1;
+  $('barFob').style.width = Math.min((fob/safeTotal)*100,100) + '%';
+  $('barFlete').style.width = Math.min((fleteSeguro/safeTotal)*100,100) + '%';
+  $('barArancel').style.width = Math.min((arancel/safeTotal)*100,100) + '%';
+  $('barIva').style.width = Math.min((iva/safeTotal)*100,100) + '%';
+}
+
+['fobUnit','units','flete','seguro','arancel','tasaSeniat','iva','agente','transporte','comision','margen'].forEach(id=>{
+  $(id).addEventListener('input', calc);
+});
+$('igtfEnabled').addEventListener('change', calc);
+
+$('containerType').addEventListener('change', function(){
+  const opt = this.options[this.selectedIndex];
+  const fleteRef = opt.getAttribute('data-flete');
+  if (fleteRef) { $('flete').value = fleteRef; }
+  calc();
+});
+
+calc();
+</script>
+</body>
+</html>

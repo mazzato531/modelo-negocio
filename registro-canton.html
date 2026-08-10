@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro Feria de Cantón</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#14263A; --bg-grid:rgba(255,255,255,0.04);
+  --panel:#1C3350; --panel-2:#213C5D;
+  --border:#2E4A68; --border-soft:#243A54;
+  --ink:#EAF0F5; --ink-dim:#8FA6BC; --ink-faint:#5E7690;
+  --amber:#E8A33D; --amber-soft:rgba(232,163,61,0.16);
+  --teal:#5FB3A3; --teal-soft:rgba(95,179,163,0.16);
+  --red:#D9694A; --red-soft:rgba(217,105,74,0.16);
+  --font-display:'Oswald',sans-serif;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono','SFMono-Regular',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:linear-gradient(var(--bg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,var(--bg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--bg);color:var(--ink);font-family:var(--font-body);min-height:100vh;padding:2rem 1.25rem 4rem;}
+.page{max-width:1100px;margin:0 auto;}
+
+nav{display:flex;gap:8px;margin-bottom:1.5rem;}
+nav a{font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.04em;color:var(--ink-dim);text-decoration:none;padding:7px 12px;border:1px solid var(--border);border-radius:5px;background:var(--panel);}
+nav a.active{color:var(--amber);border-color:var(--amber);background:var(--amber-soft);}
+
+header{margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:1.25rem;}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em;color:var(--amber);text-transform:uppercase;margin-bottom:8px;}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(22px,4vw,32px);letter-spacing:0.01em;text-transform:uppercase;}
+.subtitle{color:var(--ink-dim);font-size:13.5px;margin-top:8px;max-width:64ch;line-height:1.55;}
+
+details.panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-bottom:1.25rem;overflow:hidden;}
+summary{padding:1rem 1.3rem;cursor:pointer;font-family:var(--font-mono);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-dim);display:flex;justify-content:space-between;list-style:none;}
+summary::-webkit-details-marker{display:none;}
+summary:after{content:'▸';color:var(--amber);transition:transform .2s;}
+details[open] summary:after{transform:rotate(90deg);}
+.panel-body{padding:0 1.3rem 1.3rem;}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.form-grid.settings{grid-template-columns:repeat(4,1fr);}
+@media (max-width:760px){.form-grid,.form-grid.settings{grid-template-columns:1fr 1fr;}}
+@media (max-width:460px){.form-grid,.form-grid.settings{grid-template-columns:1fr;}}
+
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:12px;color:var(--ink);display:flex;gap:6px;align-items:center;}
+.field .hint{font-size:10px;color:var(--ink-faint);font-weight:400;}
+.badge{font-size:8px;text-transform:uppercase;padding:2px 5px;border-radius:3px;font-family:var(--font-mono);background:var(--red-soft);color:var(--red);}
+input[type=text],input[type=number],textarea{width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:4px;color:var(--ink);font-family:var(--font-mono);font-size:13.5px;padding:9px 11px;}
+textarea{font-family:var(--font-body);resize:vertical;min-height:52px;}
+input:focus,textarea:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:var(--amber);}
+.field.wide{grid-column:1 / -1;}
+
+.photofield{display:flex;align-items:center;gap:10px;}
+.photothumb{width:52px;height:52px;border-radius:5px;background:var(--panel-2);border:1px dashed var(--border);object-fit:cover;flex-shrink:0;}
+.filebtn{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-dim);background:var(--panel-2);border:1px solid var(--border);border-radius:4px;padding:8px 10px;cursor:pointer;}
+input[type=file]{display:none;}
+
+.addbtn{margin-top:1rem;background:var(--amber);color:#1C1200;border:none;border-radius:5px;padding:11px 20px;font-family:var(--font-display);font-weight:600;letter-spacing:0.04em;text-transform:uppercase;font-size:13px;cursor:pointer;}
+.addbtn:hover{filter:brightness(1.08);}
+
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin:1.75rem 0 1rem;flex-wrap:wrap;gap:10px;}
+.toolbar h2{font-family:var(--font-display);font-size:16px;text-transform:uppercase;letter-spacing:0.03em;color:var(--ink);}
+.count{color:var(--ink-faint);font-family:var(--font-mono);font-size:12px;}
+.csvbtn{font-family:var(--font-mono);font-size:11.5px;color:var(--teal);background:var(--teal-soft);border:1px solid var(--teal);border-radius:5px;padding:8px 14px;cursor:pointer;}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;}
+.card img.cardphoto{width:100%;height:130px;object-fit:cover;background:var(--panel-2);}
+.card .cardnophoto{width:100%;height:130px;background:var(--panel-2);display:flex;align-items:center;justify-content:center;color:var(--ink-faint);font-family:var(--font-mono);font-size:11px;}
+.card-body{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1;}
+.card-name{font-family:var(--font-display);font-size:14.5px;color:var(--ink);text-transform:uppercase;letter-spacing:0.01em;}
+.card-supplier{font-size:12px;color:var(--ink-dim);}
+.card-row{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-dim);border-top:1px dashed var(--border-soft);padding-top:6px;margin-top:2px;}
+.card-row .v{font-family:var(--font-mono);color:var(--ink);}
+.card-row .v.accent{color:var(--teal);}
+.card-meta{font-size:11px;color:var(--ink-faint);margin-top:4px;line-height:1.5;}
+.card-actions{display:flex;justify-content:flex-end;margin-top:8px;}
+.delbtn{font-family:var(--font-mono);font-size:10.5px;color:var(--red);background:transparent;border:1px solid var(--red);border-radius:4px;padding:5px 9px;cursor:pointer;}
+.empty{color:var(--ink-faint);font-size:13px;padding:2rem;text-align:center;border:1px dashed var(--border);border-radius:6px;}
+
+.footer-note{margin-top:2rem;font-size:12px;color:var(--ink-faint);line-height:1.65;border-top:1px solid var(--border-soft);padding-top:1rem;}
+.footer-note b{color:var(--ink-dim);}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav>
+    <a href="index.html">Calculadora de costos</a>
+    <a href="registro-canton.html" class="active">Registro Feria de Cantón</a>
+    <a href="modelos-negocio.html">Modelos de negocio</a>
+  </nav>
+
+  <header>
+    <div class="eyebrow">Manifiesto N.º CN&ndash;VE&ndash;2026 · Registro de campo</div>
+    <h1>Registro de proveedores — Feria de Cantón</h1>
+    <p class="subtitle">Cargá cada producto que veas en la feria con foto, especificaciones y precio de fábrica. El costo puesto en planta y el precio sugerido se calculan solos, y se recalculan en todos los registros apenas ajustés los supuestos de abajo.</p>
+  </header>
+
+  <details class="panel" id="settingsPanel">
+    <summary><span>Supuestos de cálculo (aplican a todos los registros)</span><span id="settingsSummary"></span></summary>
+    <div class="panel-body">
+      <div class="form-grid settings">
+        <div class="field"><label>Unidades por pedido<span class="hint">para prorratear costos fijos</span></label><input type="number" id="s_unidades" value="200" min="1"></div>
+        <div class="field"><label>Flete ($)<span class="hint">por contenedor</span></label><input type="number" id="s_flete" value="4200" min="0"></div>
+        <div class="field"><label>Seguro (%)<span class="hint">sobre FOB+flete</span></label><input type="number" id="s_seguro" value="0.5" step="0.1" min="0"></div>
+        <div class="field"><label>Arancel (%)<span class="badge">confirmar</span></label><input type="number" id="s_arancel" value="20" step="0.5" min="0"></div>
+        <div class="field"><label>Tasa SENIAT (%)<span class="hint">sobre CIF</span></label><input type="number" id="s_seniat" value="1" step="0.1" min="0"></div>
+        <div class="field"><label>IVA (%)<span class="hint">sobre CIF+arancel+tasa</span></label><input type="number" id="s_iva" value="16" step="0.5" min="0"></div>
+        <div class="field"><label>Agente aduanal ($)</label><input type="number" id="s_agente" value="200" min="0"></div>
+        <div class="field"><label>Transporte interno ($)</label><input type="number" id="s_transporte" value="600" min="0"></div>
+        <div class="field"><label>Comisión bancaria (%)<span class="hint">sobre FOB</span></label><input type="number" id="s_comision" value="1.5" step="0.1" min="0"></div>
+        <div class="field"><label>Margen deseado (%)</label><input type="number" id="s_margen" value="35" step="1" min="0"></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="panel" open>
+    <summary><span>Agregar producto visto en la feria</span><span>+</span></summary>
+    <div class="panel-body">
+      <div class="form-grid">
+        <div class="field wide photofield">
+          <img class="photothumb" id="photoPreview" alt="">
+          <label class="filebtn" for="photoInput">📷 Foto del producto</label>
+          <input type="file" id="photoInput" accept="image/*" capture="environment">
+        </div>
+        <div class="field"><label>Producto / modelo</label><input type="text" id="f_nombre" placeholder="Ej. Litera metálica LT-200"></div>
+        <div class="field"><label>Proveedor / empresa</label><input type="text" id="f_proveedor" placeholder="Ej. Foshan Steel Furniture"></div>
+        <div class="field"><label>Ubicación / stand</label><input type="text" id="f_ubicacion" placeholder="Ej. Fase 2, Pabellón 8.1, C15"></div>
+        <div class="field"><label>Precio de fábrica ($/ud)</label><input type="number" id="f_fob" value="" min="0" placeholder="60"></div>
+        <div class="field"><label>MOQ</label><input type="number" id="f_moq" value="" min="0" placeholder="200"></div>
+        <div class="field"><label>Contacto</label><input type="text" id="f_contacto" placeholder="WeChat / email / teléfono"></div>
+        <div class="field wide"><label>Especificaciones</label><textarea id="f_specs" placeholder="Medidas, material, calibre del tubo, acabado, empaque..."></textarea></div>
+        <div class="field wide"><label>Notas</label><textarea id="f_notas" placeholder="Impresión de calidad, comparación con otros stands, dudas pendientes..."></textarea></div>
+      </div>
+      <button class="addbtn" id="addBtn">Guardar en el registro</button>
+    </div>
+  </details>
+
+  <div class="toolbar">
+    <h2>Productos registrados</h2>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="count" id="countLabel">0 registros</span>
+      <button class="csvbtn" id="csvBtn">Exportar a CSV / Excel</button>
+    </div>
+  </div>
+
+  <div class="cards" id="cardsWrap"></div>
+  <div class="empty" id="emptyMsg">Todavía no cargaste ningún proveedor. Usá el formulario de arriba en cuanto llegues al primer stand.</div>
+
+  <p class="footer-note"><b>Todo se guarda en este navegador (localStorage), en este dispositivo</b> — no depende de internet ni de Google, así que funciona sin problema dentro de China, donde los servicios de Google suelen estar bloqueados sin VPN. Exportá a CSV seguido como respaldo: ese archivo lo podés importar a Google Sheets o Excel en un minuto ("Archivo → Importar") apenas tengas conexión normal o VPN activa. Las fotos quedan guardadas en la app, no se incluyen en el CSV.</p>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+const SETTINGS_KEY = 'canton_ajustes_v1';
+const ENTRIES_KEY = 'canton_proveedores_v1';
+
+const settingFields = ['s_unidades','s_flete','s_seguro','s_arancel','s_seniat','s_iva','s_agente','s_transporte','s_comision','s_margen'];
+
+function loadSettings(){
+  try{
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      settingFields.forEach(id=>{ if(s[id]!==undefined) $(id).value = s[id]; });
+    }
+  }catch(e){}
+}
+function saveSettings(){
+  const s = {};
+  settingFields.forEach(id=>{ s[id] = parseFloat($(id).value)||0; });
+  try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }catch(e){}
+  $('settingsSummary').textContent = 'arancel ' + $('s_arancel').value + '% · IVA ' + $('s_iva').value + '%';
+  renderCards();
+}
+
+function currentSettings(){
+  const s = {};
+  settingFields.forEach(id=>{ s[id] = parseFloat($(id).value)||0; });
+  return s;
+}
+
+function computeCost(fobUnit, s){
+  const units = Math.max(s.s_unidades,1);
+  const fob = fobUnit*units;
+  const seguro = (fob+s.s_flete)*(s.s_seguro/100);
+  const fleteSeguro = s.s_flete+seguro;
+  const cif = fob+fleteSeguro;
+  const arancel = cif*(s.s_arancel/100);
+  const seniat = cif*(s.s_seniat/100);
+  const baseIva = cif+arancel+seniat;
+  const iva = baseIva*(s.s_iva/100);
+  const comision = fob*(s.s_comision/100);
+  const total = cif+arancel+seniat+iva+s.s_agente+s.s_transporte+comision;
+  const costoUnit = total/units;
+  const precioVenta = costoUnit*(1+s.s_margen/100);
+  return {costoUnit, precioVenta};
+}
+
+function loadEntries(){
+  try{ return JSON.parse(localStorage.getItem(ENTRIES_KEY) || '[]'); }catch(e){ return []; }
+}
+function saveEntries(list){
+  try{ localStorage.setItem(ENTRIES_KEY, JSON.stringify(list)); }
+  catch(e){ alert('No se pudo guardar — el almacenamiento del navegador está lleno. Exportá a CSV y borrá algún registro con foto pesada.'); }
+}
+
+let photoData = '';
+$('photoInput').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 480;
+      const scale = Math.min(1, maxW/img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width*scale;
+      canvas.height = img.height*scale;
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      photoData = canvas.toDataURL('image/jpeg', 0.6);
+      $('photoPreview').src = photoData;
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+$('addBtn').addEventListener('click', function(){
+  const nombre = $('f_nombre').value.trim();
+  const fob = parseFloat($('f_fob').value)||0;
+  if(!nombre || !fob){ alert('Cargá al menos el nombre del producto y el precio de fábrica.'); return; }
+  const entries = loadEntries();
+  entries.unshift({
+    id: Date.now(),
+    fecha: new Date().toLocaleDateString('es-VE'),
+    foto: photoData,
+    nombre, proveedor: $('f_proveedor').value.trim(),
+    ubicacion: $('f_ubicacion').value.trim(),
+    fob, moq: parseFloat($('f_moq').value)||0,
+    contacto: $('f_contacto').value.trim(),
+    specs: $('f_specs').value.trim(), notas: $('f_notas').value.trim()
+  });
+  saveEntries(entries);
+  ['f_nombre','f_proveedor','f_ubicacion','f_fob','f_moq','f_contacto','f_specs','f_notas'].forEach(id=>$(id).value='');
+  photoData=''; $('photoPreview').src='';
+  renderCards();
+});
+
+function renderCards(){
+  const entries = loadEntries();
+  const s = currentSettings();
+  $('countLabel').textContent = entries.length + (entries.length===1?' registro':' registros');
+  $('emptyMsg').style.display = entries.length ? 'none' : 'block';
+  $('cardsWrap').innerHTML = entries.map(en=>{
+    const {costoUnit, precioVenta} = computeCost(en.fob, s);
+    return '<div class="card">' +
+      (en.foto ? '<img class="cardphoto" src="'+en.foto+'">' : '<div class="cardnophoto">Sin foto</div>') +
+      '<div class="card-body">' +
+        '<div class="card-name">'+escapeHtml(en.nombre)+'</div>' +
+        '<div class="card-supplier">'+escapeHtml(en.proveedor||'—')+' · '+escapeHtml(en.ubicacion||'—')+'</div>' +
+        '<div class="card-row"><span>Precio fábrica</span><span class="v">'+fmt(en.fob)+'</span></div>' +
+        '<div class="card-row"><span>Costo puesto en planta</span><span class="v">'+fmt(costoUnit)+'</span></div>' +
+        '<div class="card-row"><span>Precio sugerido</span><span class="v accent">'+fmt(precioVenta)+'</span></div>' +
+        '<div class="card-meta">MOQ: '+(en.moq||'—')+' · '+escapeHtml(en.contacto||'sin contacto')+'<br>'+escapeHtml(en.specs||'')+'</div>' +
+        '<div class="card-actions"><button class="delbtn" onclick="deleteEntry('+en.id+')">Eliminar</button></div>' +
+      '</div></div>';
+  }).join('');
+}
+
+function deleteEntry(id){
+  const entries = loadEntries().filter(e=>e.id!==id);
+  saveEntries(entries);
+  renderCards();
+}
+window.deleteEntry = deleteEntry;
+
+function escapeHtml(str){
+  return (str||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+$('csvBtn').addEventListener('click', function(){
+  const entries = loadEntries();
+  const s = currentSettings();
+  const header = ['Fecha','Producto','Proveedor','Ubicacion','Precio_FOB_unidad','MOQ','Contacto','Especificaciones','Notas','Costo_puesto_en_planta','Precio_venta_sugerido'];
+  const rows = entries.map(en=>{
+    const {costoUnit, precioVenta} = computeCost(en.fob, s);
+    return [en.fecha,en.nombre,en.proveedor,en.ubicacion,en.fob,en.moq,en.contacto,en.specs,en.notas,costoUnit.toFixed(2),precioVenta.toFixed(2)]
+      .map(v => '"' + String(v||'').replace(/"/g,'""') + '"').join(',');
+  });
+  const csv = header.join(',') + '\n' + rows.join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'registro-canton-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+settingFields.forEach(id => $(id).addEventListener('input', saveSettings));
+loadSettings();
+$('settingsSummary').textContent = 'arancel ' + $('s_arancel').value + '% · IVA ' + $('s_iva').value + '%';
+renderCards();
+</script>
+</body>
+</html>
